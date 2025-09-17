@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Gastos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .balance-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .balance-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.6);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            padding: 8px 16px;
+            font-size: 14px;
+            box-shadow: 0 3px 10px rgba(244, 67, 54, 0.4);
+        }
+
+        .expenses-list {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .expense-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #4CAF50;
+            transition: all 0.3s ease;
+        }
+
+        .expense-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .expense-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .expense-amount {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .expense-category {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .expense-date {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .expense-description {
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .no-expenses {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Diario de Gastos</h1>
+            <div class="balance-card">
+                <div class="balance-amount" id="totalBalance">$0.00</div>
+                <div>Total gastado este mes</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="todayExpenses">$0</div>
+                    <div class="stat-label">Hoy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="weekExpenses">$0</div>
+                    <div class="stat-label">Esta semana</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="averageDaily">$0</div>
+                    <div class="stat-label">Promedio diario</div>
+                </div>
+            </div>
+
+            <!-- Formulario para agregar gastos -->
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #333;">➕ Agregar Nuevo Gasto</h2>
+                <form id="expenseForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amount">Monto</label>
+                            <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Categoría</label>
+                            <select id="category" required>
+                                <option value="">Seleccionar categoría</option>
+                                <option value="comida">🍔 Comida</option>
+                                <option value="transporte">🚗 Transporte</option>
+                                <option value="entretenimiento">🎬 Entretenimiento</option>
+                                <option value="salud">🏥 Salud</option>
+                                <option value="compras">🛒 Compras</option>
+                                <option value="servicios">💡 Servicios</option>
+                                <option value="otros">📦 Otros</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Descripción</label>
+                        <textarea id="description" rows="3" placeholder="Describe tu gasto..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Fecha</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <button type="submit" class="btn">💾 Guardar Gasto</button>
+                </form>
+            </div>
+
+            <!-- Lista de gastos -->
+            <div class="expenses-list">
+                <h2 style="margin-bottom: 20px; color: #333;">📋 Historial de Gastos</h2>
+                <div id="expensesList">
+                    <div class="no-expenses">
+                        No hay gastos registrados. ¡Agrega tu primer gasto!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ExpenseTracker {
+            constructor() {
+                this.expenses = this.loadExpenses();
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.setTodayDate();
+                this.renderExpenses();
+                this.updateStats();
+            }
+
+            bindEvents() {
+                document.getElementById('expenseForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addExpense();
+                });
+            }
+
+            setTodayDate() {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date').value = today;
+            }
+
+            addExpense() {
+                const amount = parseFloat(document.getElementById('amount').value);
+                const category = document.getElementById('category').value;
+                const description = document.getElementById('description').value;
+                const date = document.getElementById('date').value;
+
+                if (!amount || !category || !date) {
+                    alert('Por favor completa todos los campos obligatorios');
+                    return;
+                }
+
+                const expense = {
+                    id: Date.now(),
+                    amount: amount,
+                    category: category,
+                    description: description,
+                    date: date,
+                    timestamp: new Date().toISOString()
+                };
+
+                this.expenses.push(expense);
+                this.saveExpenses();
+                this.renderExpenses();
+                this.updateStats();
+                this.clearForm();
+
+                // Animación de éxito
+                this.showSuccessMessage('¡Gasto agregado correctamente!');
+            }
+
+            deleteExpense(id) {
+                if (confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
+                    this.expenses = this.expenses.filter(expense => expense.id !== id);
+                    this.saveExpenses();
+                    this.renderExpenses();
+                    this.updateStats();
+                    this.showSuccessMessage('Gasto eliminado');
+                }
+            }
+
+            renderExpenses() {
+                const expensesList = document.getElementById('expensesList');
+                
+                if (this.expenses.length === 0) {
+                    expensesList.innerHTML = '<div class="no-expenses">No hay gastos registrados. ¡Agrega tu primer gasto!</div>';
+                    return;
+                }
+
+                const sortedExpenses = [...this.expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                expensesList.innerHTML = sortedExpenses.map(expense => `
+                    <div class="expense-item">
+                        <div class="expense-header">
+                            <div>
+                                <span class="expense-amount">$${expense.amount.toFixed(2)}</span>
+                                <span class="expense-category">${this.getCategoryIcon(expense.category)} ${expense.category}</span>
+                            </div>
+                            <button class="btn btn-delete" onclick="tracker.deleteExpense(${expense.id})">🗑️</button>
+                        </div>
+                        <div class="expense-date">${this.formatDate(expense.date)}</div>
+                        ${expense.description ? `<div class="expense-description">${expense.description}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            updateStats() {
+                const today = new Date().toISOString().split('T')[0];
+                const startOfWeek = this.getStartOfWeek();
+                const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+
+                // Total del mes
+                const monthlyTotal = this.expenses
+                    .filter(expense => expense.date >= startOfMonth)
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+
+                // Gastos de hoy
+                const todayTotal = this.expenses
+                    .filter(expense => expense.date === today)
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+
+                // Gastos de esta semana
+                const weekTotal = this.expenses
+                    .filter(expense => expense.date >= startOfWeek)
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+
+                // Promedio diario del mes
+                const daysInMonth = new Date().getDate();
+                const averageDaily = monthlyTotal / daysInMonth;
+
+                document.getElementById('totalBalance').textContent = `$${monthlyTotal.toFixed(2)}`;
+                document.getElementById('todayExpenses').textContent = `$${todayTotal.toFixed(0)}`;
+                document.getElementById('weekExpenses').textContent = `$${weekTotal.toFixed(0)}`;
+                document.getElementById('averageDaily').textContent = `$${averageDaily.toFixed(0)}`;
+            }
+
+            getStartOfWeek() {
+                const today = new Date();
+                const day = today.getDay();
+                const diff = today.getDate() - day;
+                const startOfWeek = new Date(today.setDate(diff));
+                return startOfWeek.toISOString().split('T')[0];
+            }
+
+            getCategoryIcon(category) {
+                const icons = {
+                    comida: '🍔',
+                    transporte: '🚗',
+                    entretenimiento: '🎬',
+                    salud: '🏥',
+                    compras: '🛒',
+                    servicios: '💡',
+                    otros: '📦'
+                };
+                return icons[category] || '📦';
+            }
+
+            formatDate(dateString) {
+                const date = new Date(dateString + 'T00:00:00');
+                return date.toLocaleDateString('es-ES', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            clearForm() {
+                document.getElementById('expenseForm').reset();
+                this.setTodayDate();
+            }
+
+            showSuccessMessage(message) {
+                // Crear elemento de notificación
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #4CAF50;
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                `;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+
+                // Remover después de 3 segundos
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+
+            loadExpenses() {
+                const saved = JSON.parse(localStorage.getItem('expenses') || '[]');
+                return saved;
+            }
+
+            saveExpenses() {
+                localStorage.setItem('expenses', JSON.stringify(this.expenses));
+            }
+        }
+
+        // Inicializar la aplicación
+        const tracker = new ExpenseTracker();
+    </script>
+</body>
+</html>
